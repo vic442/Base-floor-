@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title TheFirstFloor
+ * @dev A pioneer floor-price oracle for NFT collections on Base.
+ */
+contract BaseFloorTracker is Ownable {
+    
+    struct CollectionFloor {
+        uint256 floorPrice; // in Wei
+        uint256 lastUpdated;
+        address updater;
+    }
+
+    // Mapping from NFT Contract Address to its Floor Data
+    mapping(address => CollectionFloor) public floors;
+
+    event FloorUpdated(address indexed nftAddress, uint256 newFloor, address indexed updater);
+
+    constructor() Ownable(msg.sender) {}
+
+    /**
+     * @notice Updates the floor price for a specific NFT collection.
+     * @param _nftAddress The address of the ERC-721 contract.
+     * @param _newFloor The new floor price in Wei.
+     */
+    function updateFloor(address _nftAddress, uint256 _newFloor) external onlyOwner {
+        floors[_nftAddress] = CollectionFloor({
+            floorPrice: _newFloor,
+            lastUpdated: block.timestamp,
+            updater: msg.sender
+        });
+
+        emit FloorUpdated(_nftAddress, _newFloor, msg.sender);
+    }
+
+    /**
+     * @notice Get the current floor price for an NFT collection.
+     */
+    function getFloorPrice(address _nftAddress) external view returns (uint256) {
+        return floors[_nftAddress].floorPrice;
+    }
+}
